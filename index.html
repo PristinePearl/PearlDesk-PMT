@@ -1548,6 +1548,7 @@ body.app-exit .layout,body.app-exit .topbar{transition:opacity .5s ease,transfor
       <div class="nav-item" data-page="holidays"><span class="nav-icon">☼</span><span class="nav-item-label">Holidays &amp; Leave</span></div>
       <div class="nav-item" data-page="activity"><span class="nav-icon">☰</span><span class="nav-item-label">Activity Log</span></div>
       <div class="nav-item" data-page="recycle"><span class="nav-icon">♻</span><span class="nav-item-label">Recycle Bin</span></div>
+      <div class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span class="nav-item-label">Settings</span></div>
       </div>
     </div>
     <hr class="nav-divider"/>
@@ -1641,8 +1642,8 @@ body.app-exit .layout,body.app-exit .topbar{transition:opacity .5s ease,transfor
     <div class="section-title">Employee Performance Summary <span class="badge">Live</span></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Employee</th><th>Tasks</th><th>Completed</th><th>Missed</th><th>Daily KPI</th><th>Weekly KPI</th><th>Monthly KPI</th><th>Overall</th></tr></thead>
-        <tbody id="perf-table"><tr><td colspan="8" class="empty-state"><div class="ei">◌</div><p>Loading…</p></td></tr></tbody>
+        <thead><tr><th>Employee</th><th>Tasks</th><th>Completed</th><th>Missed</th><th>Docs</th><th>Daily KPI</th><th>Weekly KPI</th><th>Monthly KPI</th><th>Overall</th></tr></thead>
+        <tbody id="perf-table"><tr><td colspan="9" class="empty-state"><div class="ei">◌</div><p>Loading…</p></td></tr></tbody>
       </table>
     </div>
   </div>
@@ -1851,7 +1852,7 @@ body.app-exit .layout,body.app-exit .topbar{transition:opacity .5s ease,transfor
   <div class="section">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Task ID</th><th>Employee</th><th>Task Name</th><th>Type</th><th>Target</th><th>Selected Date</th><th>Actual Completion</th><th>Status</th><th>KPI</th><th>Score</th><th>User Remarks</th><th>Action</th></tr></thead>
+        <thead><tr><th>Task ID</th><th>Employee</th><th>Task Name</th><th>Type</th><th>Target</th><th>Selected Date</th><th>Actual Completion</th><th>Status</th><th>KPI</th><th>Score</th><th>Docs</th><th>User Remarks</th><th>Action</th></tr></thead>
         <tbody id="status-table"></tbody>
       </table>
     </div>
@@ -1997,7 +1998,7 @@ body.app-exit .layout,body.app-exit .topbar{transition:opacity .5s ease,transfor
   <div class="section">
     <div class="table-wrap">
       <table>
-        <thead><tr><th style="width:30px"><input type="checkbox" id="appr-sel-all" onchange="apprSelAll(this)" style="width:auto;padding:0"></th><th>Task ID</th><th>Employee</th><th>Task</th><th>Type</th><th>Target</th><th>Selected Date</th><th>Submitted</th><th>Timing</th><th>Provisional KPI</th><th>Employee Remarks</th><th>Action</th></tr></thead>
+        <thead><tr><th style="width:30px"><input type="checkbox" id="appr-sel-all" onchange="apprSelAll(this)" style="width:auto;padding:0"></th><th>Task ID</th><th>Employee</th><th>Task</th><th>Type</th><th>Target</th><th>Selected Date</th><th>Submitted</th><th>Timing</th><th>Provisional KPI</th><th>Docs</th><th>Employee Remarks</th><th>Action</th></tr></thead>
         <tbody id="appr-table"></tbody>
       </table>
     </div>
@@ -2255,6 +2256,21 @@ body.app-exit .layout,body.app-exit .topbar{transition:opacity .5s ease,transfor
     <div class="table-wrap" style="margin-top:16px"><table>
       <thead><tr><th>Employee</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th></th></tr></thead>
       <tbody id="lv-table"></tbody></table></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="page-header">
+    <div class="page-title-wrap"><div class="page-title">Settings</div><div class="page-sub">Rules for task completion</div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">Document Count</div>
+    <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;cursor:pointer">
+      <input type="checkbox" id="set-doc-mand" style="width:auto" onchange="saveDocSetting(this)"/>
+      Make Doc Count mandatory when completing a task
+    </label>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6">ON: employees cannot submit a task without the Doc Count (enter 0 if there are no documents).<br>OFF: the field is optional.</div>
   </div>
 </div>
 
@@ -2604,6 +2620,7 @@ body.app-exit .layout,body.app-exit .topbar{transition:opacity .5s ease,transfor
     <input type="hidden" id="modal-task-id"/>
     <div class="form-group" style="margin-bottom:14px"><label>User Remarks *</label><textarea id="modal-remarks" placeholder="Describe what was completed…"></textarea></div>
     <div class="form-group" style="margin-bottom:14px"><label>Completed Date *</label><input type="date" id="modal-date"/></div>
+    <div class="form-group" style="margin-bottom:14px"><label id="modal-docs-label">Doc Count</label><input type="number" id="modal-docs" min="0" max="999999" step="1" inputmode="numeric" placeholder="Number of documents"/></div>
     <div class="form-group" style="margin-bottom:14px"><label>Action Date (recorded automatically)</label><input id="modal-action" readonly/></div>
     <div class="form-group" style="margin-bottom:14px"><label>Attach files (optional · max 5 · 5 MB each)</label><input type="file" id="modal-files" multiple/></div>
     <div class="appr-banner await" style="margin:0 0 18px">⏳ Your manager will review this. The task counts as <b>Completed</b> and KPI is awarded only after approval; if it is sent back you will see the reason and can resubmit.</div>
@@ -2774,7 +2791,7 @@ body.app-exit .layout,body.app-exit .topbar{transition:opacity .5s ease,transfor
 const DB_URL='https://script.google.com/macros/s/AKfycbzDKIT6mHEsd8dBm75-Si9Wq9VToSwt0XLB78DklGMpH2NmMzt5aRlQiik_ZivS3H8y/exec';
 let FLT_YEAR=String(new Date().getFullYear());let FLT_MON=String(new Date().getMonth()+1).padStart(2,'0');
 let FLT_MONTH=FLT_YEAR+'-'+FLT_MON;
-let DB={staff:[],resigned:[],rTasks:[],rPW:[],aow:[],tasks:[],pendingWorks:[],reminders:[],taskMaster:[],comments:[],uploads:[],templates:[],seen:{},holidays:[],holidaySet:{},leaves:[],competencies:[],settings:{weeklyOff:[0]}};
+let DB={staff:[],resigned:[],rTasks:[],rPW:[],aow:[],tasks:[],pendingWorks:[],reminders:[],taskMaster:[],comments:[],uploads:[],templates:[],seen:{},holidays:[],holidaySet:{},leaves:[],competencies:[],settings:{weeklyOff:[0],docMandatory:false}};
 let dbConnected=false;
 let ADMIN_NAME='';
 function adminDisp(){const n=String(ADMIN_NAME||(currentUser&&currentUser.role==='admin'?(currentUser.displayName||currentUser.username):'')||'').trim();return !n||/^(hr\s*)?admin$/i.test(n)?'Admin':'Admin - '+n.replace(/^admin\s*[-·:]\s*/i,'');}
@@ -2806,7 +2823,7 @@ async function fullSync(){
     const res=await dbGet();const d=res.result||res;
     if(d.staff&&Array.isArray(d.staff)){const allStaff=d.staff.map(s=>({empId:String(s.EMP_ID||s.empId||''),name:String(s.NAME||s.name||''),designation:String(s.DESIGNATION||s.designation||''),team:String(s.TEAM||s.team||''),doj:String(s.DOJ||s.doj||''),email:String(s.EMAIL||s.email||''),status:String(s.STATUS||'').trim(),resignDate:fmtDate(s.RESIGN_DATE||''),resignReason:String(s.RESIGN_REASON||'')})).filter(s=>s.empId&&s.name);DB.resigned=allStaff.filter(s=>s.status.toLowerCase()==='resigned');DB.staff=allStaff.filter(s=>s.status.toLowerCase()!=='resigned');}
     if(d.aow&&Array.isArray(d.aow)){DB.aow=d.aow.map(a=>({empId:String(a.EMP_ID||a.empId||''),name:String(a.NAME||a.name||''),area:String(a.AREA_OF_WORK||a.area||'')})).filter(a=>a.empId);}
-    if(d.tasks&&Array.isArray(d.tasks)){DB.tasks=d.tasks.map(t=>({id:String(t.TASK_ID||t.id||''),assignedDate:String(t.ASSIGNED_DATE||t.assignedDate||''),empId:String(t.EMP_ID||t.empId||''),name:String(t.NAME||t.name||''),area:String(t.AREA_OF_WORK||t.area||''),taskType:String(t.TASK_TYPE||t.taskType||''),taskName:String(t.TASK_NAME||t.taskName||''),workAssigned:String(t.WORK_ASSIGNED||t.workAssigned||''),targetDate:fmtDate(t.TARGET_DATE||t.targetDate||''),userRemarks:String(t.USER_REMARKS||t.userRemarks||''),completedDate:fmtDate(t.COMPLETED_DATE||t.completedDate||''),status:String(t.STATUS||t.status||'Pending'),kpi:t.KPI!==undefined?t.KPI:(t.kpi!==undefined?t.kpi:''),score:t.SCORE!==undefined?t.SCORE:(t.score!==undefined?t.score:''),adminRemarks:String(t.ADMIN_REMARKS||t.adminRemarks||''),actionDate:String(t.ACTION_DATE||t.actionDate||''),approval:String(t.APPROVAL||t.approval||''),reviewRemark:String(t.REVIEW_REMARK||t.reviewRemark||''),reviewedBy:String(t.REVIEWED_BY||t.reviewedBy||''),reviewedAt:String(t.REVIEWED_AT||t.reviewedAt||'')})).filter(t=>t.id);}
+    if(d.tasks&&Array.isArray(d.tasks)){DB.tasks=d.tasks.map(t=>({id:String(t.TASK_ID||t.id||''),assignedDate:String(t.ASSIGNED_DATE||t.assignedDate||''),empId:String(t.EMP_ID||t.empId||''),name:String(t.NAME||t.name||''),area:String(t.AREA_OF_WORK||t.area||''),taskType:String(t.TASK_TYPE||t.taskType||''),taskName:String(t.TASK_NAME||t.taskName||''),workAssigned:String(t.WORK_ASSIGNED||t.workAssigned||''),targetDate:fmtDate(t.TARGET_DATE||t.targetDate||''),userRemarks:String(t.USER_REMARKS||t.userRemarks||''),completedDate:fmtDate(t.COMPLETED_DATE||t.completedDate||''),status:String(t.STATUS||t.status||'Pending'),kpi:t.KPI!==undefined?t.KPI:(t.kpi!==undefined?t.kpi:''),score:t.SCORE!==undefined?t.SCORE:(t.score!==undefined?t.score:''),adminRemarks:String(t.ADMIN_REMARKS||t.adminRemarks||''),actionDate:String(t.ACTION_DATE||t.actionDate||''),approval:String(t.APPROVAL||t.approval||''),reviewRemark:String(t.REVIEW_REMARK||t.reviewRemark||''),reviewedBy:String(t.REVIEWED_BY||t.reviewedBy||''),reviewedAt:String(t.REVIEWED_AT||t.reviewedAt||''),docCount:String(t.DOC_COUNT??t.docCount??'')})).filter(t=>t.id);}
     // ── Pending Works sheet
     if(d.pendingWorks&&Array.isArray(d.pendingWorks)){DB.pendingWorks=d.pendingWorks.map(p=>({id:String(p.PW_ID||p.id||''),createdDate:String(p.CREATED_DATE||p.createdDate||''),empId:String(p.EMP_ID||p.empId||''),empName:String(p.EMP_NAME||p.empName||''),category:String(p.CATEGORY||p.category||'Other'),priority:String(p.PRIORITY||p.priority||'Medium'),dueDate:fmtDate(p.DUE_DATE||p.dueDate||''),desc:String(p.DESCRIPTION||p.desc||''),notes:String(p.NOTES||p.notes||''),status:String(p.STATUS||p.status||'Open'),empRemarks:String(p.EMP_REMARKS||p.empRemarks||''),adminNote:String(p.ADMIN_NOTE||p.adminNote||''),resolvedDate:fmtDate(p.RESOLVED_DATE||p.resolvedDate||''),createdBy:String(p.CREATED_BY||p.createdBy||'')})).filter(p=>p.id);}
     // ── Reminders sheet
@@ -2823,6 +2840,7 @@ async function fullSync(){
     {const rs={};DB.resigned.forEach(s=>{rs[s.empId]=1;});DB.rTasks=DB.tasks.filter(t=>rs[t.empId]);DB.tasks=DB.tasks.filter(t=>!rs[t.empId]);DB.rPW=DB.pendingWorks.filter(p=>rs[p.empId]);DB.pendingWorks=DB.pendingWorks.filter(p=>!rs[p.empId]);}
     if(d.settings){const raw=d.settings.WEEKLY_OFF===undefined?'0':String(d.settings.WEEKLY_OFF);DB.settings.weeklyOff=raw.split(',').map(x=>x.trim()).filter(x=>x!=='').map(Number).filter(x=>x>=0&&x<=6);}
     DB.holidaySet={};DB.holidays.forEach(h=>{DB.holidaySet[h.date]=1;});
+    DB.settings.docMandatory=!!d.settings&&String(d.settings.DOC_COUNT_MANDATORY||'')==='Yes';
     if(d.adminName)ADMIN_NAME=String(d.adminName);
     if(currentUser&&d.me&&d.me.displayName&&!currentUser.displayName)currentUser.displayName=d.me.displayName;
 recalcStatuses();setConnected(true);refreshAllViews();
@@ -3711,6 +3729,7 @@ function renderStatusTable(){
     <td>${statusBadge(t.status,t)}</td>
     <td>${kpiBar(t.kpi)}</td>
     <td style="font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600">${t.score||'—'}</td>
+    <td style="font-family:var(--mono);font-size:12px;font-weight:700">${docText(t)||'—'}</td>
     <td style="font-size:12px;color:var(--muted);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.userRemarks||'—'}</td>
     <td onclick="event.stopPropagation()" style="white-space:nowrap">${t.status==='Awaiting Approval'?`<button class="btn btn-success btn-sm" onclick="approveTasks(['${t.id}'])">✓</button> <button class="btn btn-ghost btn-sm" style="color:#c2410c" onclick="openReturnModal('${t.id}')">↩</button> `:''}<button class="btn btn-ghost btn-sm" onclick="openRemarkModal('${t.id}')">Remark</button> <button class="btn btn-ghost btn-sm" title="Delete task" style="color:var(--danger)" onclick="deleteTasksFlow(['${t.id}'])">🗑</button></td>
   </tr>`).join('');
@@ -3768,7 +3787,11 @@ async function quickRemind(id){
 
 function loadEmpTasks(){if(currentUser&&currentUser.role==='employee'){loadEmpTasksForId(currentUser.empId);}else{renderAdminEmpView();}}
 
-function openUpdateModal(id){const mf=document.getElementById('modal-files');if(mf)mf.value='';document.getElementById('modal-task-id').value=id;document.getElementById('modal-remarks').value='';document.getElementById('modal-date').value=todayStr();document.getElementById('modal-action').value=fmtDateTime(nowStamp());document.getElementById('update-modal').classList.add('open');}
+// Doc Count helpers: only submitted tasks count (returned / open tasks do not)
+function docNum(t){return t&&t.completedDate&&t.docCount!==''&&t.docCount!==undefined?Number(t.docCount)||0:0;}
+function docText(t){return t&&t.completedDate&&t.docCount!==''&&t.docCount!==undefined?String(docNum(t)):'';}
+function docSum(list){return list.reduce((a,t)=>a+docNum(t),0);}
+function openUpdateModal(id){const dt=DB.tasks.find(x=>x.id===id);document.getElementById('modal-docs').value=dt&&dt.docCount!==undefined?dt.docCount:'';document.getElementById('modal-docs-label').textContent=DB.settings.docMandatory?'Doc Count *':'Doc Count (optional)';const mf=document.getElementById('modal-files');if(mf)mf.value='';document.getElementById('modal-task-id').value=id;document.getElementById('modal-remarks').value='';document.getElementById('modal-date').value=todayStr();document.getElementById('modal-action').value=fmtDateTime(nowStamp());document.getElementById('update-modal').classList.add('open');}
 function openRemarkModal(id){
   const t=DB.tasks.find(x=>x.id===id);
   document.getElementById('remark-task-id').value=id;document.getElementById('remark-text').value=t?.adminRemarks||'';
@@ -3806,6 +3829,7 @@ function openTaskDetailModal(id){
       <div class="tdm-field"><div class="tdm-field-label">Target Date</div><div class="tdm-field-val" style="font-family:var(--mono);font-weight:500">${formatDate(t.targetDate)||'—'}</div></div>
       ${t.completedDate?`<div class="tdm-field"><div class="tdm-field-label">Selected Date (by employee)</div><div class="tdm-field-val" style="font-family:var(--mono);font-weight:500">${formatDate(t.completedDate)}</div></div><div class="tdm-field"><div class="tdm-field-label">Actual Completion (action date)</div><div class="tdm-field-val" style="font-family:var(--mono);color:var(--accent2);font-weight:700">${t.actionDate?fmtDateTime(t.actionDate):formatDate(t.completedDate)}</div></div><div class="tdm-field"><div class="tdm-field-label">Score</div><div class="tdm-field-val" style="font-family:var(--mono);color:var(--accent);font-weight:700">${t.score||'—'}</div></div><div class="tdm-field"><div class="tdm-field-label">Date Difference</div><div class="tdm-field-val" style="font-family:var(--mono);font-weight:700">${(()=>{const d=Math.round((new Date(t.doneDate)-new Date(t.completedDate))/86400000);return d>0?'<span style="color:var(--danger)">+'+d+'d (entered late)</span>':'<span style="color:var(--accent2)">Same day</span>';})()}</div></div>`:''}
     </div>
+    ${docText(t)!==''?`<div class="tdm-section"><div class="tdm-section-label">Doc Count</div><div class="tdm-section-text" style="font-family:var(--mono);font-weight:700">${docText(t)}</div></div>`:''}
     ${kpiVal!==null?`<div class="tdm-kpi-row"><div class="tdm-kpi-score" style="color:${kpiClr}">${kpiVal}</div><div class="tdm-kpi-info"><div class="tdm-kpi-label">KPI Score</div><div class="tdm-kpi-sub">${kpiVal===100?'Excellent — on or before target':kpiVal>0&&kpiVal<100?'Late — 10 points lost per working day':'Missed'}</div><div style="margin-top:10px;background:#e8ecf4;border-radius:10px;height:6px;overflow:hidden"><div style="height:100%;width:${kpiVal}%;background:${kpiClr};border-radius:10px;transition:width .8s cubic-bezier(.4,0,.2,1)"></div></div></div></div>`:''}
     ${approvalBlock(t)}
     ${t.workAssigned?`<div class="tdm-section"><div class="tdm-section-label">Work Assigned</div><div class="tdm-section-text">${t.workAssigned}</div></div>`:''}
@@ -3826,15 +3850,28 @@ async function submitUpdate(){
   const remarks=document.getElementById('modal-remarks').value.trim();
   const date=document.getElementById('modal-date').value;
   if(!remarks||!date){toast('Fill all fields','var(--danger)');return;}
+  const docsEl=document.getElementById('modal-docs');const docs=docsEl.value.trim();
+  if(docsEl.validity.badInput||(docs&&!/^\d{1,6}$/.test(docs))){toast('Doc Count must be a whole number (0 or more)','var(--danger)');return;}
+  if(!docs&&DB.settings.docMandatory){toast('Doc Count is required','var(--danger)');docsEl.focus();return;}
   const upFiles=[...(document.getElementById('modal-files')?.files||[])];
   const t=DB.tasks.find(x=>x.id===id);
-  if(t){t.userRemarks=remarks;t.completedDate=date;t.actionDate=nowStamp();t.approval='Submitted';t.reviewRemark='';t.reviewedBy='';t.reviewedAt='';}
+  const before=t?Object.assign({},t):null;
+  if(t){t.docCount=docs;t.userRemarks=remarks;t.completedDate=date;t.actionDate=nowStamp();t.approval='Submitted';t.reviewRemark='';t.reviewedBy='';t.reviewedAt='';}
   recalcStatuses();loadEmpTasks();closeModal('update-modal');toast('Saving…');
   try{
-    await dbPost({action:'updateTask',taskId:id,userRemarks:remarks,completedDate:date});
+    await dbPost({action:'updateTask',taskId:id,userRemarks:remarks,completedDate:date,docCount:docs});
     toast('✓ Submitted for manager approval','var(--accent2)');
     if(upFiles.length)await attUploadFiles(id,upFiles);
-  }catch(e){toast('Updated locally. DB sync failed.','var(--accent3)');}
+  }catch(e){
+    if(/document count/i.test(e.message)){
+      // server rule (setting changed since last sync): undo and ask again
+      if(t&&before)Object.assign(t,before);
+      DB.settings.docMandatory=true;recalcStatuses();loadEmpTasks();
+      openUpdateModal(id);
+      document.getElementById('modal-remarks').value=remarks;document.getElementById('modal-date').value=date;
+      toast(e.message,'var(--danger)');
+    }else toast('Updated locally. DB sync failed.','var(--accent3)');
+  }
 
   renderDashboard();renderStatusTable();
   const pwPage=document.getElementById('page-pending-works');
@@ -3874,7 +3911,7 @@ function renderApprovals(){
   document.getElementById('appr-stats').innerHTML=`<div class="stat-card" style="cursor:default"><div class="stat-label">Awaiting Approval</div><div class="stat-value" style="color:#7048e8">${all.length}</div></div><div class="stat-card orange"><div class="stat-label">Submitted Late</div><div class="stat-value orange">${nLate}</div></div><div class="stat-card red"><div class="stat-label">Back-dated</div><div class="stat-value red">${nBack}</div></div>`;
   const tb=document.getElementById('appr-table');
   const all_cb=document.getElementById('appr-sel-all');if(all_cb)all_cb.checked=false;
-  if(!rows.length){tb.innerHTML='<tr><td colspan="12" class="empty-state"><div class="ei">✓</div><p>Nothing waiting for approval</p></td></tr>';return;}
+  if(!rows.length){tb.innerHTML='<tr><td colspan="13" class="empty-state"><div class="ei">✓</div><p>Nothing waiting for approval</p></td></tr>';return;}
   tb.innerHTML=rows.map(t=>{
     const i=info(t);
     const timing=(i.late?'<span style="color:var(--accent3);font-weight:600;font-size:11px">⚠ Late</span>':'<span style="color:var(--accent2);font-weight:600;font-size:11px">✓ On time</span>')+(i.back?'<br><span style="color:var(--danger);font-weight:600;font-size:11px">Back-dated</span>':'');
@@ -3889,6 +3926,7 @@ function renderApprovals(){
       <td style="font-family:var(--mono);font-size:11px;color:var(--accent2);font-weight:600">${t.actionDate?fmtDateTime(t.actionDate):'—'}</td>
       <td>${timing}</td>
       <td>${kpiBar(t.projKpi)}</td>
+      <td style="font-family:var(--mono);font-size:12px;font-weight:700">${docText(t)||'—'}</td>
       <td style="font-size:12px;color:var(--muted);max-width:180px;white-space:normal">${mtEsc(t.userRemarks)||'—'}</td>
       <td onclick="event.stopPropagation()" style="white-space:nowrap"><button class="btn btn-success btn-sm" onclick="approveTasks(['${t.id}'])">✓ Approve</button> <button class="btn btn-ghost btn-sm" style="color:#c2410c" onclick="openReturnModal('${t.id}')">↩ Return</button></td>
     </tr>`;}).join('');
@@ -4035,10 +4073,11 @@ document.getElementById('type-chart').innerHTML=[['Daily',daily,'#3b5bdb'],['Wee
       <td style="font-family:var(--mono);font-weight:600">${st.length}</td>
       <td style="font-family:var(--mono);color:var(--accent2);font-weight:700">${sc.length}</td>
       <td style="font-family:var(--mono);color:var(--danger);font-weight:700">${sm.length}</td>
+      <td style="font-family:var(--mono);font-weight:700">${docSum(st)}</td>
       <td>${kpiBar(dkpi)}</td><td>${kpiBar(wkpi)}</td><td>${kpiBar(mkpi)}</td>
       <td><div class="perf-score"><div class="perf-ring" style="color:${clr};border-color:${clr}">${ov||'—'}</div></div></td>
     </tr>`;
-  }).join('')||'<tr><td colspan="8" class="empty-state"><div class="ei">◌</div><p>Add employees to see performance</p></td></tr>';
+  }).join('')||'<tr><td colspan="9" class="empty-state"><div class="ei">◌</div><p>Add employees to see performance</p></td></tr>';
 }
 
 function calcAvgByType(tasks,type){const t=tasks.filter(x=>x.taskType===type&&x.kpi!=='');if(!t.length)return'';return Math.round(t.map(x=>parseInt(x.kpi)||0).reduce((a,b)=>a+b)/t.length);}
@@ -4102,9 +4141,9 @@ function exportTasksExcel(){
   const fTeam=document.getElementById('tf-team')?.value||'';const fEmp=document.getElementById('tf-emp')?.value||'';const fFrom=document.getElementById('tf-from')?.value||'';const fTo=document.getElementById('tf-to')?.value||'';
   if(fTeam)tasks=tasks.filter(t=>{const s=DB.staff.find(x=>x.empId===t.empId);return(s?.team||'')===fTeam;});
   if(fEmp)tasks=tasks.filter(t=>t.empId===fEmp);if(fFrom)tasks=tasks.filter(t=>t.assignedDate>=fFrom);if(fTo)tasks=tasks.filter(t=>t.assignedDate<=fTo);
-  const headers=['Task ID','Assigned Date','Employee Name','Emp ID','Team','Area of Work','Task Type','Task Name','Work Assigned','Target Date','Selected Date','Actual Completion (Action Date)','Status','KPI','Score','User Remarks','Admin Remarks','Approval','Reviewed By','Reviewed At','Review Remark'];
+  const headers=['Task ID','Assigned Date','Employee Name','Emp ID','Team','Area of Work','Task Type','Task Name','Work Assigned','Target Date','Selected Date','Actual Completion (Action Date)','Status','KPI','Score','User Remarks','Admin Remarks','Approval','Reviewed By','Reviewed At','Review Remark','Doc Count'];
   const esc=v=>'"'+String(v||'').replace(/"/g,'""')+'"';
-  const rows=tasks.map(t=>{const emp=DB.staff.find(s=>s.empId===t.empId);return[t.id,formatDate(t.assignedDate),t.name,t.empId,emp?.team||'',t.area,t.taskType,t.taskName,t.workAssigned||'',formatDate(t.targetDate),formatDate(t.completedDate)||'',t.actionDate||formatDate(t.completedDate)||'',t.status,t.kpi!==''?t.kpi:'',t.score||'',t.userRemarks||'',t.adminRemarks||'',t.approval||(t.completedDate?'Approved (legacy)':''),t.reviewedBy||'',t.reviewedAt||'',t.reviewRemark||''].map(esc).join(',');});
+  const rows=tasks.map(t=>{const emp=DB.staff.find(s=>s.empId===t.empId);return[t.id,formatDate(t.assignedDate),t.name,t.empId,emp?.team||'',t.area,t.taskType,t.taskName,t.workAssigned||'',formatDate(t.targetDate),formatDate(t.completedDate)||'',t.actionDate||formatDate(t.completedDate)||'',t.status,t.kpi!==''?t.kpi:'',t.score||'',t.userRemarks||'',t.adminRemarks||'',t.approval||(t.completedDate?'Approved (legacy)':''),t.reviewedBy||'',t.reviewedAt||'',t.reviewRemark||'',docText(t)].map(esc).join(',');});
   const csv=[headers.map(esc).join(','),...rows].join('\r\n');
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=`Tasks_${formatDate(todayStr()).replace(/\//g,'-')}.csv`;a.click();URL.revokeObjectURL(url);
@@ -4746,6 +4785,7 @@ document.querySelectorAll('.nav-item').forEach(el=>{
     if(page==='pms-reports')renderPmsReport();
     if(page==='activity')loadActivity();
     if(page==='recycle')loadRecycle();
+    if(page==='settings')renderSettings();
     if(page==='resigned')renderResigned();
     if(page==='reports-hub')renderReportsHub();
     if(page==='attachments')renderAttachments();
@@ -5834,6 +5874,7 @@ async function assignBulkTask() {
 function quickComplete(taskId, btn) {
   const t = DB.tasks.find(x => x.id === taskId);
   if (!canSubmit(t)) return;
+  if (DB.settings.docMandatory) { openUpdateModal(taskId); document.getElementById('modal-remarks').value = 'Completed'; return; }
   const remarks = prompt('Quick submit — add a brief note (goes to your manager for approval):', 'Completed');
   if (remarks === null) return;
   t.userRemarks = remarks || 'Completed';
@@ -5842,7 +5883,8 @@ function quickComplete(taskId, btn) {
   t.approval = 'Submitted'; t.reviewRemark = ''; t.reviewedBy = ''; t.reviewedAt = '';
   recalcStatuses(); refreshAllViews();
   toast('✓ Submitted for manager approval', 'var(--accent2)');
-  try { dbPost({ action:'updateTask', taskId, userRemarks:t.userRemarks, completedDate:t.completedDate }); } catch(e) {}
+  dbPost({ action:'updateTask', taskId, userRemarks:t.userRemarks, completedDate:t.completedDate, docCount:t.docCount||'' })
+    .catch(e => { toast('Not saved: ' + e.message, 'var(--danger)'); fullSync(); });
 }
 
 // ── PDF EXPORT ────────────────────────────────────────────────
@@ -6788,11 +6830,22 @@ async function deleteLeaveUI(id){
   catch(e){DB.leaves=old;afterCalendarChange();toast('Failed: '+e.message,'var(--danger)');}
 }
 
+// ── SETTINGS ──────────────────────────────────────────────────
+function renderSettings(){const c=document.getElementById('set-doc-mand');if(c&&!c.disabled)c.checked=!!DB.settings.docMandatory;}
+async function saveDocSetting(cb){
+  const val=cb.checked,old=!!DB.settings.docMandatory;
+  DB.settings.docMandatory=val;cb.disabled=true;
+  try{await dbPost({action:'saveDocSetting',mandatory:val});toast(val?'✓ Doc Count is now mandatory':'✓ Doc Count is now optional','var(--accent2)');}
+  catch(e){DB.settings.docMandatory=old;toast('Not saved: '+e.message,'var(--danger)');}
+  cb.disabled=false;renderSettings();
+}
+
 // re-render the Holidays page on every data refresh while it is open
 const _prevRefreshAll=window.refreshAllViews;
 window.refreshAllViews=function(){
   _prevRefreshAll();
   const p=document.getElementById('page-holidays');if(p&&p.classList.contains('active'))renderHolidays();
+  renderSettings();
 };
 </script>
 
@@ -7309,7 +7362,7 @@ function pmsExportDetailed(){
   });
 
   // Sheet 2 — Task Details
-  const tHead=['Emp ID','Associate Name','Team','Area of Work','Task ID','Task Type','Task Name','Work Assigned','Assigned Date','Target Date','Selected Date','Actual Completion (Action Date)','Status','Working Days Late','KPI','Score','Employee Remarks','Admin Remarks'];
+  const tHead=['Emp ID','Associate Name','Team','Area of Work','Task ID','Task Type','Task Name','Work Assigned','Assigned Date','Target Date','Selected Date','Actual Completion (Action Date)','Status','Working Days Late','KPI','Score','Doc Count','Employee Remarks','Admin Remarks'];
   const ids={};staff.forEach(s=>{ids[s.empId]=s;});
   const tasks=DB.tasks.concat(DB.rTasks||[]).filter(x=>ids[x.empId]&&mset[String(x.targetDate||'').slice(0,7)])
     .sort((a,b)=>(ids[a.empId].name.localeCompare(ids[b.empId].name))||String(a.targetDate).localeCompare(String(b.targetDate))||String(a.taskName).localeCompare(String(b.taskName)));
@@ -7320,7 +7373,7 @@ function pmsExportDetailed(){
     return'';
   };
   const tRows=tasks.map(t=>{const s=ids[t.empId];
-    return[t.empId,s.name,s.team||'',t.area||'',t.id,t.taskType,t.taskName,t.workAssigned||'',formatDate(t.assignedDate),formatDate(t.targetDate),t.completedDate?formatDate(t.completedDate):'',t.actionDate||(t.completedDate?formatDate(t.completedDate):''),t.status,lateOf(t),t.kpi===''?'':Number(t.kpi),t.score===''?'':Number(t.score),t.userRemarks||'',t.adminRemarks||''];});
+    return[t.empId,s.name,s.team||'',t.area||'',t.id,t.taskType,t.taskName,t.workAssigned||'',formatDate(t.assignedDate),formatDate(t.targetDate),t.completedDate?formatDate(t.completedDate):'',t.actionDate||(t.completedDate?formatDate(t.completedDate):''),t.status,lateOf(t),t.kpi===''?'':Number(t.kpi),t.score===''?'':Number(t.score),docText(t)===''?'':docNum(t),t.userRemarks||'',t.adminRemarks||''];});
 
   // Sheet 3 — Area-wise summary
   const aHead=['Emp ID','Associate Name','Area of Work','Tasks Due','Completed','Pending','Missed','Excused','Avg KPI'];
@@ -7347,7 +7400,7 @@ function pmsExportDetailed(){
     XLSX.utils.book_append_sheet(wb,ws,name);
   };
   add('PMS Summary',sumHead,sumRows,[6,9,24,22,14,11,22,10,9,10,9,8,8,...COMPS.map(()=>13),14,12,11,22,...months.map(()=>12)]);
-  add('Task Details',tHead,tRows,[9,24,14,20,10,10,30,40,12,12,13,19,11,10,7,7,30,30]);
+  add('Task Details',tHead,tRows,[9,24,14,20,10,10,30,40,12,12,13,19,11,10,7,7,10,30,30]);
   add('Area-wise',aHead,aRows,[9,24,24,10,10,9,8,8,9]);
   add('Competency Ratings',cHead,cRows,[9,24,12,...COMPS.map(()=>13),14,10,10,22,30]);
   const fname='PMS_Detailed_'+(isEmp?staff[0].name.replace(/[^\w]+/g,'_')+'_':'')+r.from+'_to_'+r.to+'.xlsx';
@@ -8079,8 +8132,8 @@ function empStats(){
     return{s,t,total:t.length,done,pend:c('Pending'),miss:c('Missed'),exc,aw,rate:pct(done,t.length-exc-aw),kpi:avg(ks),kn:ks.length};
   });
 }
-const taskHead=['Task ID','Emp ID','Employee','Area of Work','Type','Task','Work Assigned','Assigned','Target Date','Completed On','Status','KPI','Employee Remarks','Approval'];
-const taskRow=t=>[t.id,t.empId,t.name,t.area,t.taskType,t.taskName,t.workAssigned,fd(t.assignedDate),fd(t.targetDate),fd(t.completedDate),t.status,kp(t)===null?'':kp(t),t.userRemarks,t.approval];
+const taskHead=['Task ID','Emp ID','Employee','Area of Work','Type','Task','Work Assigned','Assigned','Target Date','Completed On','Status','KPI','Doc Count','Employee Remarks','Approval'];
+const taskRow=t=>[t.id,t.empId,t.name,t.area,t.taskType,t.taskName,t.workAssigned,fd(t.assignedDate),fd(t.targetDate),fd(t.completedDate),t.status,kp(t)===null?'':kp(t),docText(t)===''?'':docNum(t),t.userRemarks,t.approval];
 const byTarget=(a,b)=>String(a.targetDate).localeCompare(String(b.targetDate));
 function taskSet(filter){return{head:taskHead,rows:tasks().filter(filter).sort(byTarget).map(taskRow)};}
 function pmsMonths(){return monthList();}
@@ -8094,7 +8147,7 @@ const CAT=[
   return{head:['Team','Employees','Tasks','Completed','Pending','Missed','Awaiting Approval','Completion %','Avg KPI'],rows:Object.keys(g).sort().map(k=>{const a=g[k],sum=f=>a.reduce((x,e)=>x+e[f],0),ks=a.map(e=>e.kpi).filter(v=>v!=='');const elig=sum('total')-sum('exc')-sum('aw');return[k,a.length,sum('total'),sum('done'),sum('pend'),sum('miss'),sum('aw'),pct(sum('done'),elig),avg(ks)];})};}},
 
 {id:'task-register',cat:'Tasks',icon:'◆',title:'Task Register (All Tasks)',desc:'Complete list of tasks in the selected period with status and KPI.',x:1,p:1,build:()=>taskSet(()=>true)},
-{id:'emp-task-summary',cat:'Tasks',icon:'▦',title:'Employee Task Summary',desc:'Per employee: total, completed, pending, missed, excused and completion %.',x:1,p:1,build:()=>({head:['Emp ID','Employee','Team','Total','Completed','Pending','Missed','Excused','Awaiting Approval','Completion %','Avg KPI'],rows:empStats().map(e=>[e.s.empId,e.s.name,teamOf(e.s),e.total,e.done,e.pend,e.miss,e.exc,e.aw,e.rate,e.kpi])})},
+{id:'emp-task-summary',cat:'Tasks',icon:'▦',title:'Employee Task Summary',desc:'Per employee: total, completed, pending, missed, excused and completion %.',x:1,p:1,build:()=>({head:['Emp ID','Employee','Team','Total','Completed','Pending','Missed','Excused','Awaiting Approval','Completion %','Avg KPI','Doc Count'],rows:empStats().map(e=>[e.s.empId,e.s.name,teamOf(e.s),e.total,e.done,e.pend,e.miss,e.exc,e.aw,e.rate,e.kpi,docSum(e.t)])})},
 {id:'completed',cat:'Tasks',icon:'✓',title:'Completed Tasks',desc:'Tasks finished in the period with completion date and KPI.',x:1,p:1,build:()=>taskSet(t=>t.status==='Completed')},
 {id:'pending',cat:'Tasks',icon:'⧗',title:'Pending Tasks',desc:'Open tasks that are yet to be completed.',x:1,p:1,build:()=>taskSet(t=>t.status==='Pending')},
 {id:'missed',cat:'Tasks',icon:'✕',title:'Missed Tasks',desc:'Tasks that passed their target date without completion.',x:1,p:1,build:()=>taskSet(t=>t.status==='Missed')},
